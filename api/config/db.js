@@ -7,10 +7,10 @@ let isConnected = false;
 async function connectDB() {
   const MONGO_URI = process.env.MONGO_URI;
   if (!MONGO_URI) {
-    return; // Run in memory/static mode
+    return false; // Run in memory/static mode - indicate no DB connection
   }
 
-  if (isConnected && mongoose.connection.readyState === 1) return;
+  if (isConnected && mongoose.connection.readyState === 1) return true;
 
   try {
     await mongoose.connect(MONGO_URI, {
@@ -22,10 +22,11 @@ async function connectDB() {
     console.log('✅ Connected to MongoDB');
     const Product = require('../models/Product');
     await Product.seedProducts();
+    return true;
   } catch (err) {
     isConnected = false;
     console.error('❌ MongoDB connection error:', err.message);
-    throw err;
+    return false;
   }
 }
 

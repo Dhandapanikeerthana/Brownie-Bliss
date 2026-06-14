@@ -45,7 +45,11 @@ app.use(express.static(path.join(__dirname, '../public')));
 // ─── DB CONNECTION (per-request, serverless-safe) ───────────────────────────────
 app.use(async (req, res, next) => {
   try {
-    await connectDB();
+    const dbConnected = await connectDB();
+    if (!dbConnected && process.env.MONGO_URI) {
+      // DB was required but failed to connect - log warning but don't block
+      console.warn('⚠️ Database not connected, continuing without DB access');
+    }
     next();
   } catch (err) {
     res.status(500).json({ success: false, message: `Database connection failed: ${err.message}` });
